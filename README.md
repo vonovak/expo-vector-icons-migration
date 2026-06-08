@@ -6,15 +6,22 @@ The goal is to use this app as a baseline to showcase the migration from `@expo/
 
 ## Current state
 
-This is the **second commit** — pre-migration baseline. The migration itself will land in the next commit.
+This is the **third commit** — post-migration. The previous commit had the pre-migration baseline using `@expo/vector-icons`.
 
-- `@expo/vector-icons` ^15.1.1
+- `@react-native-vector-icons/ionicons` ^13.1.2
 - `expo` ~56.0.9
-- Home screen renders an `Ionicons` component and a rasterized icon via `Ionicons.getImageSource(...)`.
+- Home screen renders an `Ionicons` component and a rasterized icon via `Ionicons.getImageSource(...)` — same call sites as before, only the import changed.
 
-## Bundled font assets
+The migration of the Expo Go - based app touched two things:
 
-Output of `npx expo export --dump-assetmap -p ios`, filtered to the vector-icons fonts that ship with the current setup:
+1. `src/app/index.tsx` — `import { Ionicons } from '@expo/vector-icons'` → `import Ionicons from '@react-native-vector-icons/ionicons'`.
+2. `package.json` — removed `@expo/vector-icons`, added `@react-native-vector-icons/ionicons`.
+
+## Bundled font assets — before vs. after
+
+Output of `npx expo export --dump-assetmap -p ios`.
+
+**Before** (using `@expo/vector-icons`): all 19 families ship even though only `Ionicons` is referenced, because the named-export barrel import pulls every family in.
 
 | Font                       | Size   |
 | -------------------------- | ------ |
@@ -38,13 +45,17 @@ Output of `npx expo export --dump-assetmap -p ios`, filtered to the vector-icons
 | SimpleLineIcons.ttf        | 54 KB  |
 | Zocial.ttf                 | 26 KB  |
 
-All 19 families ship even though only `Ionicons` is referenced. This is because the app uses the named-export form:
+Total font payload: ~4.0 MB. iOS JS bundle: 3.9 MB.
 
-```ts
-import { Ionicons } from "@expo/vector-icons";
-```
+**After** (using `@react-native-vector-icons/ionicons`): only the family actually imported ships.
 
-That barrel import pulls every icon family in. Other import forms only ship the one font they reference and won't see the same bundle-size win from migrating.
+| Font         | Size   |
+| ------------ | ------ |
+| Ionicons.ttf | 390 KB |
+
+Total font payload: 390 KB. iOS JS bundle: 3.5 MB. Asset count dropped from 56 to 38.
+
+Note: this gain only applies to apps using the `import { Ionicons } from '@expo/vector-icons'` barrel form — apps already on the per-family subpath import (`import Ionicons from '@expo/vector-icons/Ionicons'`) only ship one font and won't see the same bundle-size win.
 
 ## Run it
 

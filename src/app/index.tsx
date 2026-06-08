@@ -1,4 +1,4 @@
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@react-native-vector-icons/ionicons";
 import { Image } from "expo-image";
 import { useEffect, useState } from "react";
 import { Platform, StyleSheet } from "react-native";
@@ -30,7 +30,7 @@ export default function HomeScreen() {
           <ThemedText type="title" style={styles.title}>
             Vector Icons Demo
           </ThemedText>
-          <ThemedText type="code">@expo/vector-icons</ThemedText>
+          <ThemedText type="code">@react-native-vector-icons/ionicons</ThemedText>
         </ThemedView>
 
         <ThemedView style={styles.iconRow}>
